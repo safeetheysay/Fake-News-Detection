@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake News Detector</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; padding: 50px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 30px; border-radius: 10px; }
+        h1 { color: #1a1a2e; text-align: center; }
+        textarea { width: 100%; height: 200px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn { background: #1a1a2e; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; }
+        .result { margin-top: 20px; padding: 20px; border-radius: 5px; }
+        .real { background: #d4edda; border: 1px solid #c3e6cb; }
+        .fake { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📰 Fake News Detector</h1>
+        <p style="text-align:center;">Paste news text below to check if it's real or fake</p>
+        <textarea id="newsText" placeholder="Paste news article here..."></textarea>
+        <br><br>
+        <button class="btn" onclick="analyze()">🔍 Analyze</button>
+        <div id="result" class="result hidden"></div>
+    </div>
+
+    <script>
+        async function analyze() {
+            const text = document.getElementById('newsText').value;
+            if (!text) { alert('Please enter some text'); return; }
+            
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
+            });
+            
+            const data = await response.json();
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + data.prediction.toLowerCase();
+            resultDiv.innerHTML = `
+                <h3>${data.prediction === 'Fake' ? '⚠️ FAKE NEWS' : '✅ REAL NEWS'}</h3>
+                <p>Confidence: ${(data.confidence * 100).toFixed(1)}%</p>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
